@@ -1,0 +1,47 @@
+<h1 class="error">
+    @if (!audioService.hasMicroPermission()) {
+    This page cannot function without permission to access the microphone.
+    }
+</h1>
+<main>
+    <div class="test test-micro-input">
+        <h1>
+            Microphone Selection Test
+        </h1>
+        <div class="buttons">
+            <button class="button" (click)="handleSelfListenning()">
+                @if (listenningSelf()) {
+                ⏸
+                } @else {
+                ▶
+                }
+            </button>
+            <select class="select" (change)="changeMicrophone($event)">
+                @for (m of audioService.microphones(); track $index) {
+                <option [value]="m.deviceId" [selected]="m.deviceId == audioService.currentMicrophone()">{{ m.label || 'Microphone' }}
+                </option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="test test-audio-output">
+        <h1>
+            Audio Output Selection Test
+        </h1>
+        <div class="buttons">
+            <button class="button" (click)="handleTestListenning()">
+                @if (listenningTest()) {
+                ⏸
+                } @else {
+                ▶
+                }
+            </button>
+            <select class="select" (change)="changeOutputAudio($event)">
+                @for (m of audioService.ouputAudios(); track $index) {
+                <option [value]="m.deviceId" [selected]="m.deviceId == audioService.currentOuputAudio()">{{ m.label || 'Microphone' }}
+                </option>
+                }
+            </select>
+        </div>
+    </div>
+</main>

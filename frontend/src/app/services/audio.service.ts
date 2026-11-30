@@ -61,18 +61,23 @@ export class AudioService {
             const micros = devices.filter((d) => d.kind == 'audioinput');
             const outputs = devices.filter((d) => d.kind == 'audiooutput');
 
-            if (!this.currentMicrophone()) {
+            if (!micros.some((d) => d.deviceId === this.currentMicrophone())) {
                 this.currentMicrophone.set(micros.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0]?.deviceId ?? "");
             }
             this.microphones.set(micros);
-
-            if (!this.currentOuputAudio()) {
+            
+            let outputLost = !outputs.some((d) => d.deviceId === this.currentOuputAudio());
+            if (outputLost) {
                 this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? outputs[0]?.deviceId ?? "");
             }
             this.ouputAudios.set(outputs);
 
             const audio = new Audio();
             this.cannotSelectSkinId.set(!(typeof audio.setSinkId === 'function'));
+
+            if (outputLost) {
+                this.setSpeaker(this.currentOuputAudio());
+            }
         }
     }
 

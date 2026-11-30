@@ -31,7 +31,7 @@ export class AudioService {
         this.contextStreamDestination = this.audioContext.createMediaStreamDestination();
         this.contextAudio = new Audio();
         this.contextAudio.srcObject = this.contextStreamDestination.stream;
-        await this.contextAudio.play();
+        await this.contextAudio.play().catch(() => {});
         await this.loadDevices();
 
         if (!this.cannotSelectSkinId()) {

@@ -62,12 +62,12 @@ export class AudioService {
             const outputs = devices.filter((d) => d.kind == 'audiooutput');
 
             if (!this.currentMicrophone()) {
-                this.currentMicrophone.set(micros.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0].deviceId ?? "");
+                this.currentMicrophone.set(micros.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0]?.deviceId ?? "");
             }
             this.microphones.set(micros);
 
             if (!this.currentOuputAudio()) {
-                this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? outputs[0].deviceId ?? "");
+                this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? outputs[0]?.deviceId ?? "");
             }
             this.ouputAudios.set(outputs);
 

@@ -42,8 +42,11 @@ export class Home implements OnInit, OnDestroy {
         this.is.disconnect();
     }
 
+    public onConnection = signal(false);
     async login() {
+        this.onConnection.set(true);
         await this.is.init(this.authCode(), this.channel());
+        this.onConnection.set(false);
     }
 
     public authCode = signal('');

@@ -28,7 +28,6 @@ export class InariService {
     public pageState = signal<PageState>(PageState.WAIT_FOR_CODE);
     public PageState = PageState;
 
-    public onConnection = signal(false);
     public isMuted = signal(false);
     public isForceMuted = signal(true);
     public isForceDeafened = signal(true);
@@ -61,7 +60,6 @@ export class InariService {
             return;
         }
 
-        this.onConnection.set(true);
         this.audioService.resetAudioContext();
 
         await new Promise((res) => {
@@ -146,7 +144,6 @@ export class InariService {
                 }
             }
         });
-        this.onConnection.set(false);
     }
 
     async send(kind: string, data: any) {

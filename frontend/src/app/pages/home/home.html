@@ -15,7 +15,7 @@
             <input [value]="channel()" (change)="updateChannel($event.target.value)" placeholder="default" type="text">
         </div>
     }
-    <button class="button" [disabled]="onConnection() || authCode().length < 6" (click)="login()">
+    <button class="button" [disabled]="is.onConnection() || authCode().length < 6" (click)="login()">
         @if (!connectByQuery()) {Login}@else{Log in quickly}
     </button>
 </main>

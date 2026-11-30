@@ -27,7 +27,8 @@ export class Dev implements OnInit, OnDestroy {
         this.audioService.closeAudio('dev-test-listenning');
         if (!this.listenningTest()) {
             this.listenningTest.set(true);
-            const audio = await this.audioService.playUrl('/assets/tapo.wav');
+            const audio = await this.audioService.createAudioFromUrl('/assets/tapo.wav');
+            audio.play();
             audio.addEventListener('ended', () => {
                 this.listenningTest.set(false);
             });
@@ -49,7 +50,8 @@ export class Dev implements OnInit, OnDestroy {
                 const stream = await this.audioService.getMicrophoneStream();
                 this.audioService.registerMediaStream('dev-self-listenning', stream);
 
-                const audio = await this.audioService.playStream(stream);
+                const audio = await this.audioService.createAudioFromStream(stream);
+                audio.play();
                 this.audioService.registerAudio('dev-self-listenning', audio);
                 console.log('playing...');
             }

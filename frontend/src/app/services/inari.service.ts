@@ -6,6 +6,7 @@ import { Consumer, Producer, RtpCapabilities, Transport } from 'mediasoup-client
 import NoSleep from 'nosleep.js';
 import { ThreeService } from './three.service';
 import { ErrorService } from './error.service';
+import { AudioService } from './audio.service';
 
 enum PageState {
     WAIT_FOR_CODE = 0,
@@ -13,7 +14,7 @@ enum PageState {
     CONNECTED = 2
 }
 
-type Client = { display_name: string, volume: number, producer_id: string, panner?: PannerNode, gain?: GainNode, consumer?: Consumer, stream?: MediaStream, audio?: HTMLAudioElement };
+type Client = { display_name: string, volume: number, producer_id: string, consumer?: Consumer };
 
 @Service()
 export class InariService {
@@ -21,11 +22,13 @@ export class InariService {
     private readonly urlService = inject(UrlService);
     private readonly threeService = inject(ThreeService);
     private readonly errorService = inject(ErrorService);
+    private readonly audioService = inject(AudioService);
 
     // Internal
     public pageState = signal<PageState>(PageState.WAIT_FOR_CODE);
     public PageState = PageState;
 
+    public onConnection = signal(false);
     public isMuted = signal(false);
     public isForceMuted = signal(true);
     public isForceDeafened = signal(true);
@@ -35,7 +38,6 @@ export class InariService {
     private ws!: WebSocket;
 
     private device!: Device;
-    private track!: MediaStreamTrack;
     private routerRtpCapabilities!: RtpCapabilities;
     private producer_transport!: Transport;
     private producer!: Producer;
@@ -50,30 +52,19 @@ export class InariService {
     private promises_ws: { uuid: string, res: any }[] = [];
 
     private noSleep: NoSleep = new NoSleep();
-    private audioContext: AudioContext = new AudioContext();
 
-    private setListenerPosition(x: number, y: number, z: number) {
-        const listener = this.audioContext.listener;
-        if (listener.positionX) {
-            const t = this.audioContext.currentTime;
-            listener.positionX.setValueAtTime(x, t);
-            listener.positionY.setValueAtTime(y, t);
-            listener.positionZ.setValueAtTime(z, t);
-        } else {
-            (listener as any).setPosition(x, y, z);
-        }
-    }
 
     async init(authCode: string, channel: String) {
 
-        if (this.audioContext.state === 'closed') {
-            this.audioContext = new AudioContext();
+        await this.audioService.load();
+        if (!this.audioService.hasMicroPermission()) {
+            return;
         }
 
-        this.setListenerPosition(0, 0, 0);
-        this.audioContext.resume().catch(() => { });
+        this.onConnection.set(true);
+        this.audioService.resetAudioContext();
 
-        return new Promise((res) => {
+        await new Promise((res) => {
             document.body.style.animation = 'backgroundAnimationSpeed 1s linear infinite';
             this.pageState.set(this.PageState.LOGGING_IN);
 
@@ -119,9 +110,7 @@ export class InariService {
                     const client = this.clients().find((c) => c.producer_id == data.data.id);
                     if (client) {
                         client.consumer?.close();
-                        client.stream?.getTracks().forEach((t) => t.stop());
-                        client.panner?.disconnect();
-                        client.audio?.remove();
+                        this.audioService.closeAll(`inari-client-${client.producer_id}`);
                     }
                     this.clients.update((v) => v.filter((c) => c.producer_id !== data.data.id));
                     this.clients_count.update(() => this.clients().length + 1);
@@ -138,34 +127,26 @@ export class InariService {
                     if (this.isMuted() != is_muted) {
                         this.mute(is_muted);
                     }
+                    
                     const [x, y, z] = orientation;
-                    const l = this.audioContext.listener;
-                    const t = this.audioContext.currentTime;
-
-                    if (l) {
-                        l.forwardX.setTargetAtTime(x, t, 0.1);
-                        l.forwardY.setTargetAtTime(y, t, 0.1);
-                        l.forwardZ.setTargetAtTime(z, t, 0.1);
-                    }
-
+                    this.audioService.setAudioContextForward(x, y, z);
                     this.threeService.updateRotation(x, y, z);
+                    
                     local_clients.forEach((c: { display_name: string, position: number[], producer_id: string }) => {
                         const clients = this.clients();
                         const client = clients.find((c1) => c1.producer_id == c.producer_id);
-                        const now = this.audioContext.currentTime;
+                        
                         if (client) {
                             client.display_name = c.display_name;
-                            client.panner?.positionX.setTargetAtTime(c.position[0], now, 0.1);
-                            client.panner?.positionY.setTargetAtTime(c.position[1], now, 0.1);
-                            client.panner?.positionZ.setTargetAtTime(c.position[2], now, 0.1);
-
-                            client.gain?.gain.setTargetAtTime(client.volume / 100, now, 0.1);
+                            this.audioService.setPositionPanner(`inari-client-${client.producer_id}`, c.position[0], c.position[1], c.position[2]);
+                            this.audioService.setGainTarget(`inari-client-${client.producer_id}`, client.volume);
                         }
                         this.clients.set(clients.map((c) => c));
                     });
                 }
             }
         });
+        this.onConnection.set(false);
     }
 
     async send(kind: string, data: any) {
@@ -196,32 +177,16 @@ export class InariService {
                 }
                 client.consumer = consumer;
 
-                const stream = new MediaStream();
-                stream.addTrack(consumer.track);
-
-                const audio = new Audio();
+                const stream = this.audioService.createStream(consumer.track, `inari-client-${client.producer_id}`);
+                const audio = await this.audioService.createAudioFromStream(stream, `inari-client-${client.producer_id}`);
                 audio.muted = true;
-                audio.srcObject = stream;
+                const panner = this.audioService.createPanner(this.max_distance, `inari-client-${client.producer_id}`);
+                const gain = this.audioService.createGain(`inari-client-${client.producer_id}`);
 
-                client.audio = audio;
-                client.stream = stream;
-
-                const panner = this.audioContext.createPanner();
-                panner.distanceModel = 'linear';
-                panner.maxDistance = this.max_distance;
-                panner.coneInnerAngle = 360;
-                panner.rolloffFactor = 1;
-                panner.refDistance = 1;
-
-                const gain = this.audioContext.createGain();
-                gain.gain.value = 1;
-
-                client.panner = panner;
-                client.gain = gain;
-                let source = this.audioContext.createMediaStreamSource(stream);
+                let source = this.audioService.audioContext.createMediaStreamSource(stream);
                 source.connect(gain)
                 gain.connect(panner);
-                panner.connect(this.audioContext.destination);
+                panner.connect(this.audioService.audioContext.destination);
 
                 audio.play().catch(() => { }); // For Chrome Bug
             }
@@ -289,22 +254,18 @@ export class InariService {
             }
         });
 
-        const media = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
-            this.errorService.setError('You must enable your microphone to use Inari!');
-            this.disconnect();
-        });
-
-        if (!media) return;
+        const micro_stream = await this.audioService.getMicrophoneStream();
+        this.audioService.registerMediaStream('inari-self-input', micro_stream);
         this.pageState.set(PageState.CONNECTED);
         document.body.style.animation = 'backgroundAnimation 20s linear infinite';
-        this.track = media.getTracks()[0];
-        this.producer = await this.producer_transport.produce({ track: this.track });
+        const track = micro_stream.getTracks()[0];
+        this.producer = await this.producer_transport.produce({ track });
         this.producer.resume();
         this.noSleep.enable();
         this.threeService.show();
     }
 
-    public async mute(value: boolean|null = null) {
+    public async mute(value: boolean | null = null) {
 
         if (this.isForceMuted()) {
             return;
@@ -324,7 +285,7 @@ export class InariService {
         this.isMuted.set(value);
     }
 
-    public async deafen(value: boolean|null = null) {
+    public async deafen(value: boolean | null = null) {
 
         if (this.isForceDeafened()) {
             return;
@@ -362,18 +323,16 @@ export class InariService {
         this.promises_ws = [];
         this.clients().forEach((c) => {
             c.consumer?.close();
-            c.stream?.getTracks().forEach((t) => t.stop());
-            c.panner?.disconnect();
-            c.audio?.remove();
+            this.audioService.closeAll(`inari-client-${c.producer_id}`);
         });
-        this.audioContext.close();
         this.clients.set([]);
         this.producer?.close();
-        this.track?.stop();
+        this.audioService.closeMediaStream('inari-self-input')
         this.producer_transport?.close();
         this.consumers_transport?.close();
         this.threeService.destroy();
         this.pageState.set(PageState.WAIT_FOR_CODE);
         this.noSleep.disable();
+        this.audioService.unload();
     }
 }

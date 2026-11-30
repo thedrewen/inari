@@ -4,6 +4,7 @@ import { NavBar } from '../../components/nav-bar/nav-bar';
 import { Footer } from '../../components/footer/footer';
 import { ActivatedRoute } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
+import { AudioService } from '../../services/audio.service';
 
 
 @Component({
@@ -20,7 +21,8 @@ export class Home implements OnInit, OnDestroy {
     constructor (
         public readonly is: InariService,
         private readonly activatedRoute: ActivatedRoute,
-        private readonly meta: Meta
+        private readonly meta: Meta,
+        private readonly audioService: AudioService
     ) {
         const query: any = this.activatedRoute.snapshot.queryParams;
         if (query.channel && query.code) {
@@ -40,12 +42,8 @@ export class Home implements OnInit, OnDestroy {
         this.is.disconnect();
     }
 
-    public onConnection = signal(false);
-
     async login() {
-        this.onConnection.set(true);
         await this.is.init(this.authCode(), this.channel());
-        this.onConnection.set(false);
     }
 
     public authCode = signal('');

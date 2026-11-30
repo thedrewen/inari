@@ -17,6 +17,7 @@ export class AudioService {
     public currentOuputAudio = signal<string>("");
 
     public hasMicroPermission = signal<boolean>(false);
+    public cannotSelectSkinId = signal<boolean>(false);
 
     private readonly deviceEvent = () => this.loadDevices();
 
@@ -49,6 +50,9 @@ export class AudioService {
 
             this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0].deviceId ?? "");
             this.ouputAudios.set(outputs);
+
+            const audio = new Audio();
+            this.cannotSelectSkinId.set(!(typeof audio.setSinkId === 'function'));
         }
     }
 
@@ -137,7 +141,9 @@ export class AudioService {
     async createAudioFromStream(stream: MediaStream, id: string | null = null) {
         const audio = new Audio();
         audio.srcObject = stream;
-        audio.setSinkId(this.currentOuputAudio());
+        if (!this.cannotSelectSkinId()) {
+            audio.setSinkId(this.currentOuputAudio());
+        }
 
         if (id) {
             this.registerAudio(id, audio);
@@ -147,7 +153,9 @@ export class AudioService {
     }
     async createAudioFromUrl(url: string, id: string | null = null) {
         const audio = new Audio(url);
-        audio.setSinkId(this.currentOuputAudio());
+        if (!this.cannotSelectSkinId()) {
+            audio.setSinkId(this.currentOuputAudio());
+        }
         return audio;
     }
 

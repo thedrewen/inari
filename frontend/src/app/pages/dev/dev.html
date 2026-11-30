@@ -36,12 +36,16 @@
                 ▶
                 }
             </button>
-            <select class="select" (change)="changeOutputAudio($event)">
-                @for (m of audioService.ouputAudios(); track $index) {
-                <option [value]="m.deviceId" [selected]="m.deviceId == audioService.currentOuputAudio()">{{ m.label || 'Microphone' }}
-                </option>
-                }
-            </select>
+            @if (!audioService.cannotSelectSkinId()) {
+                <select class="select" (change)="changeOutputAudio($event)">
+                    @for (m of audioService.ouputAudios(); track $index) {
+                    <option [value]="m.deviceId" [selected]="m.deviceId == audioService.currentOuputAudio()">{{ m.label || 'Microphone' }}
+                    </option>
+                    }
+                </select>
+            } @else {
+                This browser not support Audio Device Selection.
+            }
         </div>
     </div>
 </main>

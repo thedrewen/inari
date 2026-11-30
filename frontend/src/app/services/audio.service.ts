@@ -21,11 +21,23 @@ export class AudioService {
 
     private readonly deviceEvent = () => this.loadDevices();
 
+    public contextStreamDestination!: MediaStreamAudioDestinationNode;
+    private contextAudio!: HTMLAudioElement;
+
     async load() {
         if (this.audioContext.state === 'closed') {
             this.audioContext = new AudioContext();
         }
+        this.contextStreamDestination = this.audioContext.createMediaStreamDestination();
+        this.contextAudio = new Audio();
+        this.contextAudio.srcObject = this.contextStreamDestination.stream;
+        await this.contextAudio.play();
         await this.loadDevices();
+
+        if (!this.cannotSelectSkinId()) {
+            await this.contextAudio.setSinkId(this.currentOuputAudio());
+        }
+
         navigator.mediaDevices.addEventListener('devicechange', this.deviceEvent);
     }
 
@@ -45,10 +57,14 @@ export class AudioService {
             const micros = devices.filter((d) => d.kind == 'audioinput');
             const outputs = devices.filter((d) => d.kind == 'audiooutput');
 
-            this.currentMicrophone.set(micros.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0].deviceId ?? "");
+            if (!this.currentMicrophone()) {
+                this.currentMicrophone.set(micros.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0].deviceId ?? "");
+            }
             this.microphones.set(micros);
 
-            this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? micros[0].deviceId ?? "");
+            if (!this.currentOuputAudio()) {
+                this.currentOuputAudio.set(outputs.find((v) => v.deviceId == 'default')?.deviceId ?? outputs[0].deviceId ?? "");
+            }
             this.ouputAudios.set(outputs);
 
             const audio = new Audio();
@@ -93,7 +109,9 @@ export class AudioService {
 
     public setSpeaker(v: string) {
         this.currentOuputAudio.set(v);
-        [...this.audios.values()].map((a) => a.setSinkId(v));
+        if (!this.cannotSelectSkinId()) {
+            this.contextAudio.setSinkId(v);
+        }
     }
 
     async getMicrophoneStream() {

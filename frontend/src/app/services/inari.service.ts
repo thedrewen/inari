@@ -183,7 +183,7 @@ export class InariService {
                 let source = this.audioService.audioContext.createMediaStreamSource(stream);
                 source.connect(gain)
                 gain.connect(panner);
-                panner.connect(this.audioService.audioContext.destination);
+                panner.connect(this.audioService.contextStreamDestination);
 
                 audio.play().catch(() => { }); // For Chrome Bug
             }

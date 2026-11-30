@@ -42,6 +42,10 @@ export class AudioService {
     }
 
     async unload() {
+        if (this.contextAudio) {
+            this.contextAudio.pause();
+            this.contextAudio.srcObject = null;
+        }
         this.audioContext?.close();
         navigator.mediaDevices.removeEventListener('devicechange', this.deviceEvent);
     }

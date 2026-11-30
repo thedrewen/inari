@@ -9,6 +9,10 @@ pub fn index(
         .replace(
             "__DEFAULT_CHANNEL__",
             &html_escape::encode_double_quoted_attribute(&default_channel),
+        )
+        .replace(
+            "__INARI_VERSION__", 
+            &app_version
         );
 
     let index_html = warp::path::end().map(move || warp::reply::html(html.clone()));

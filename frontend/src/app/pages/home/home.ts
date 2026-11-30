@@ -17,12 +17,13 @@ export class Home implements OnInit, OnDestroy {
 
     public settingsOpen = signal(false);
     public connectByQuery = signal(false);
+    public inariVersion = signal('dev-version');
 
     constructor (
         public readonly is: InariService,
         private readonly activatedRoute: ActivatedRoute,
         private readonly meta: Meta,
-        private readonly audioService: AudioService
+        public readonly audioService: AudioService
     ) {
         const query: any = this.activatedRoute.snapshot.queryParams;
         if (query.channel && query.code) {
@@ -33,6 +34,8 @@ export class Home implements OnInit, OnDestroy {
             if (!isDevMode()) {
                 const default_channel = meta.getTag('name="default-channel"');
                 this.channel.set(default_channel?.content ?? 'default');
+                const inari_version = meta.getTag('name="inari-version"');
+                this.inariVersion.set(inari_version?.content ?? 'dev-version');
             }
         }
     }
@@ -62,5 +65,18 @@ export class Home implements OnInit, OnDestroy {
 
     toggleSettings() {
         this.settingsOpen.update((v) => !v);
+    }
+
+    async handleChangeMicrophone(event: Event) {
+        this.audioService.setMicrophone((event.target as HTMLSelectElement).value);
+        
+        const micro_stream = await this.audioService.getMicrophoneStream();
+        await this.is.changeProducerTrack(micro_stream.getTracks()[0]);
+        this.audioService.closeMediaStream('inari-self-input');
+        this.audioService.registerMediaStream('inari-self-input', micro_stream);
+    }
+
+    async handleChangeSpeaker(event: Event) {
+        this.audioService.setSpeaker((event.target as HTMLSelectElement).value);
     }
 }

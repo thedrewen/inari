@@ -91,13 +91,17 @@ export class AudioService {
         this.audioContext.resume().catch(() => console.log('Resuming audioContext failed !'));
     }
 
-    public changeOutputAudio(v: string) {
+    public setSpeaker(v: string) {
         this.currentOuputAudio.set(v);
         [...this.audios.values()].map((a) => a.setSinkId(v));
     }
 
     async getMicrophoneStream() {
         return await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: this.currentMicrophone() } } });
+    }
+
+    async setMicrophone(deviceId: string) {
+        this.currentMicrophone.set(deviceId);
     }
 
     async closeAll(id: string) {

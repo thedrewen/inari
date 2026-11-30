@@ -37,7 +37,7 @@
                 }
             </button>
             @if (!audioService.cannotSelectSkinId()) {
-                <select class="select" (change)="changeOutputAudio($event)">
+                <select class="select" (change)="setSpeaker($event)">
                     @for (m of audioService.ouputAudios(); track $index) {
                     <option [value]="m.deviceId" [selected]="m.deviceId == audioService.currentOuputAudio()">{{ m.label || 'Microphone' }}
                     </option>

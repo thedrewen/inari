@@ -262,6 +262,10 @@ export class InariService {
         this.threeService.show();
     }
 
+    public async changeProducerTrack(track: MediaStreamTrack) {
+        await this.producer.replaceTrack({ track });
+    }
+
     public async mute(value: boolean | null = null) {
 
         if (this.isForceMuted()) {

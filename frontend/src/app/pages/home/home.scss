@@ -5,20 +5,22 @@ main {
     flex-direction: column;
     gap: 5px;
     height: calc(100dvh - 70px);
+    max-width: 100%;
+    overflow: hidden;
 
     .settings {
-
         max-width: 800px;
         z-index: 1000;
-        position: absolute;
-        top: 10px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: calc(100% - 20px);
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+
+        transform: translateX(100%);
+        transition: 300ms ease-in-out;
 
         background-color: #020101ca;
-        border-radius: 15px;
-        height: calc(100dvh - 150px);
+        height: calc(100dvh);
 
         display: flex;
         flex-direction: column;
@@ -34,6 +36,7 @@ main {
                 cursor: pointer;
             }
         }
+        
 
         .content {
             overflow: auto;
@@ -62,8 +65,21 @@ main {
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
+            }       
+            .settings-body {
+                padding-bottom: 20px;   
+
+                select {
+                    width: calc(100% - 20px);
+                    padding-left: 10px;
+                    padding-right: 10px;
+                }
             }
         }
+    }
+
+    .settings-open {
+        transform: translateX(0);
     }
 
     .displayName {
@@ -98,7 +114,8 @@ main {
     }
 
     .input,
-    .button {
+    .button,
+    .select {
         max-width: calc(100% - 20px);
         width: 300px;
         height: 40px;

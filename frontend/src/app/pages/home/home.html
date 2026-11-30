@@ -3,17 +3,17 @@
 
 @if (is.pageState() == is.PageState.WAIT_FOR_CODE) {
 <main>
-    
+
     <h2>
         Welcome on Inari@if (!connectByQuery()) {, enter the code and the channel from the game to log in} !
-    </h2>   
+    </h2>
     @if (!connectByQuery()) {
-        <div class="input">
+    <div class="input">
         <input [value]="authCode()" (input)="updateAuthCode($event.target.value)" placeholder="XXXXXX" type="text">
-        </div>
-        <div class="input">
-            <input [value]="channel()" (change)="updateChannel($event.target.value)" placeholder="default" type="text">
-        </div>
+    </div>
+    <div class="input">
+        <input [value]="channel()" (change)="updateChannel($event.target.value)" placeholder="default" type="text">
+    </div>
     }
     <button class="button" [disabled]="onConnection() || authCode().length < 6" (click)="login()">
         @if (!connectByQuery()) {Login}@else{Log in quickly}
@@ -29,9 +29,7 @@
 <main>
     <div id="headcursor">
     </div>
-    @if (settingsOpen()) {
-
-    <div class="settings">
+    <div [class]="`settings ${settingsOpen() && 'settings-open'}`">
         <div class="head">
             <svg (click)="toggleSettings()" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
@@ -44,9 +42,33 @@
         </div>
         <div class="content">
             <h3>
+                Microphone
+            </h3>
+            <div class="settings-body">
+                <select class="select" (change)="handleChangeMicrophone($event)">
+                    @for (item of audioService.microphones(); track $index) {
+                    <option [value]="item.deviceId">{{item.label || 'Microphone'}}</option>
+                    }
+                </select>
+            </div>
+            <h3>
+                Speaker
+            </h3>
+            @if (!audioService.cannotSelectSkinId()) {
+            <div class="settings-body">
+                <select class="select" (change)="handleChangeSpeaker($event)">
+                    @for (item of audioService.ouputAudios(); track $index) {
+                    <option [value]="item.deviceId">{{item.label || 'Speaker'}}</option>
+                    }
+                </select>
+            </div>
+            } @else {
+                Your browser does not support this feature. It is primarily available on computers.
+            }
+            <h3>
                 User Volume Management
             </h3>
-            <div class="players">
+            <div class="players settings-body">
                 @if (is.clients().length == 0) {
                 <p>
                     No users found.
@@ -66,9 +88,11 @@
                 </div>
                 }
             </div>
+            <div class="settings-body">
+                &copy; Inari - Version {{inariVersion()}}
+            </div>
         </div>
     </div>
-    }
     @if (is.displayName().length > 0) {
     <div class="displayName">
         <p>
@@ -103,7 +127,8 @@
         </button>
         <button class="button" (click)="is.deafen()">
             @if (is.isDeafened() || is.isForceDeafened()) {
-            <svg [class]="is.isForceDeafened() ? 'force-action' : ''" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg [class]="is.isForceDeafened() ? 'force-action' : ''" viewBox="0 0 24 24" fill="none"
+                xmlns="http://www.w3.org/2000/svg">
                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                 <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
                 <g id="SVGRepo_iconCarrier">

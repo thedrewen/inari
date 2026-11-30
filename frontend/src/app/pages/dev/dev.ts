@@ -35,8 +35,8 @@ export class Dev implements OnInit, OnDestroy {
         }
     }
 
-    async changeOutputAudio(event: Event) {
-        this.audioService.changeOutputAudio((event.target as HTMLSelectElement).value);
+    async setSpeaker(event: Event) {
+        this.audioService.setSpeaker((event.target as HTMLSelectElement).value);
     }
 
     
@@ -62,7 +62,7 @@ export class Dev implements OnInit, OnDestroy {
     }
 
     async changeMicrophone(event: Event) {
-        this.audioService.currentMicrophone.set((event.target as HTMLSelectElement).value);
+        this.audioService.setMicrophone((event.target as HTMLSelectElement).value);
         await this.handleSelfListenning(false);
     }
 }

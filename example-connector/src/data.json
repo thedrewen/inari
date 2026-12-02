@@ -5,18 +5,18 @@
         "is_force_deafened": false,
         "display_name": "User 11",
         "position" : [
-            0,
-            0,
+            0.3,
+            0.5,
             0
         ],
         "head" : [
+            0.3,
             0.5,
-            0.5,
-            0
+            0.4
         ]
     },
     {
-        "code" : "User22",
+        "code" : "user22",
         "is_force_muted": false,
         "is_force_deafened": false,
         "display_name": "User 22",

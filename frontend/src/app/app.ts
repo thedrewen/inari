@@ -16,7 +16,6 @@ export class App implements OnInit {
     ) { }
     
     ngOnInit(): void {
-        // @ts-expect-error
-        this.isFirefox.set(typeof InstallTrigger !== 'undefined');
+        this.isFirefox.set(/firefox|fxios/i.test(navigator.userAgent));
     }
 }

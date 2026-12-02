@@ -8,7 +8,7 @@ export class AudioService {
     private panners: Map<string, PannerNode> = new Map();
     private gains: Map<string, GainNode> = new Map();
 
-    public audioContext: AudioContext = new AudioContext();
+    public audioContext!: AudioContext;
 
     public microphones = signal<MediaDeviceInfo[]>([]);
     public ouputAudios = signal<MediaDeviceInfo[]>([]);
@@ -25,7 +25,7 @@ export class AudioService {
     private contextAudio!: HTMLAudioElement;
 
     async load() {
-        if (this.audioContext.state === 'closed') {
+        if (!this.audioContext || this.audioContext.state === 'closed') {
             this.audioContext = new AudioContext();
         }
         this.contextStreamDestination = this.audioContext.createMediaStreamDestination();
@@ -97,9 +97,14 @@ export class AudioService {
         const l = this.audioContext.listener;
         const t = this.audioContext.currentTime;
         if (l) {
-            l.forwardX.setTargetAtTime(x, t, 0.1);
-            l.forwardY.setTargetAtTime(y, t, 0.1);
-            l.forwardZ.setTargetAtTime(z, t, 0.1);
+            if (l.forwardX) {
+                l.forwardX.setTargetAtTime(x, t, 0.1);
+                l.forwardY.setTargetAtTime(y, t, 0.1);
+                l.forwardZ.setTargetAtTime(z, t, 0.1);
+            } else {
+                // Obsolete in Firefox, but the `forwardX,Y,Z` function does not exist in Firefox
+                l.setOrientation(x, y, z, 0, 1, 0);
+            }
         }
     }
 

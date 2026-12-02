@@ -125,7 +125,7 @@ impl InariRouter {
                 .close_router(self.name.clone())
                 .await;
         }
-        
+
         if let Some(producer) = client.producer() {
             for client in self.clients.read().await.values() {
                 let uuid = Uuid::new_v4().to_string();

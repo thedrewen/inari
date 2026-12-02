@@ -2,7 +2,7 @@ use warp::Filter;
 
 use crate::{
     classes::mediasoup::mediasoup_manager::MediaSoupManager,
-    routes::{api::api, index::index, ws::ws},
+    routes::{api::api, index::index, p404, ws::ws},
     utils::{config::Config, logger},
 };
 
@@ -41,7 +41,10 @@ impl App {
         )
         .or(ws(self.get_bundle()))
         .or(api(self.get_bundle()))
-        .or(warp::fs::file("./static/index.html"));
+        .or(p404::route(
+            self.config.app_version().clone(),
+            self.config.default_channel().clone(),
+        ));
 
         warp::serve(routes).run(([0, 0, 0, 0], port)).await;
     }

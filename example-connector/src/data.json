@@ -10,29 +10,50 @@
             0
         ],
         "head" : [
-            0,
-            0,
-            1
+            0.5,
+            0.5,
+            0
         ]
     },
     {
-        "code" : "user22",
+        "code" : "User22",
         "is_force_muted": false,
         "is_force_deafened": false,
         "display_name": "User 22",
         "position" : [
             0,
             0,
-            0
+            1
         ],
         "head" : [
             0,
             0,
-            0
+            1
         ],
         "actions" : {
             "toggle_muted" : false,
             "toggle_deafened" : false
         }
+    },
+    {
+        "code": "botfms",
+        "is_force_muted": false,
+        "is_force_deafened": false,
+        "display_name": "Bot FM",
+        "position" : [
+            0,
+            0,
+            0 
+        ],
+        "head" : [
+            0,
+            0,
+            0 
+        ],
+        "actions" : {
+            "toggle_muted" : false,
+            "toggle_deafened" : false
+        }
+
     }
 ]

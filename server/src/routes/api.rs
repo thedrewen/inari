@@ -16,5 +16,8 @@ pub struct ErrorResponse {
 }
 
 pub fn api(bundle: Bundle) -> impl Filter<Extract = (impl Reply,), Error = Rejection> + Clone {
-    warp::path("api").and(channel(bundle.clone()).or(channels(bundle.clone())))
+    warp::path("api").and(
+        channel(bundle.clone())
+        .or(channels(bundle.clone()))
+    )
 }

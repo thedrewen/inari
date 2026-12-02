@@ -63,6 +63,7 @@ pub fn channels(bundle: Bundle) -> impl Filter<Extract = (impl Reply,), Error = 
     let bundle_filter = warp::any().map(move || bundle.clone());
 
     warp::path("channels")
+        .and(warp::path::end())
         .and(bundle_filter)
         .then(|bundle: Bundle| async move {
             let mut rooms: Vec<Channel> = vec![];

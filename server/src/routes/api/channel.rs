@@ -8,7 +8,7 @@ use crate::{
 pub fn channel(bundle: Bundle) -> impl Filter<Extract = (impl Reply,), Error = Rejection> + Clone {
     let bundle_filter = warp::any().map(move || bundle.clone());
 
-    warp::path!("channels" / String).and(bundle_filter).then(
+    warp::path!("channels" / String).and(warp::path::end()).and(bundle_filter).then(
         |channel_name: String, bundle: Bundle| async move {
             let channels = bundle.mediasoup_manager.routers().read().await;
             let channel = channels.get(&channel_name).clone();

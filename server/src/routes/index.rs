@@ -1,25 +1,18 @@
 use warp::{Filter, Rejection, Reply};
 
+use crate::utils::misc::get_index;
+
 pub fn index(
     app_version: String,
     default_channel: String,
 ) -> impl Filter<Extract = impl Reply, Error = Rejection> + Clone {
-    let html = std::fs::read_to_string("./static/index.html")
-        .expect("index.html not found !")
-        .replace(
-            "__DEFAULT_CHANNEL__",
-            &html_escape::encode_double_quoted_attribute(&default_channel),
-        )
-        .replace(
-            "__INARI_VERSION__", 
-            &app_version
-        );
-
-    let index_html = warp::path::end().map(move || warp::reply::html(html.clone()));
     let assets = warp::fs::dir("./static");
 
+    let html = get_index(app_version.clone(), default_channel);
+    let index = warp::path::end().map(move || warp::reply::html(html.clone()));
+
     warp::get()
-        .and(index_html.or(assets))
+        .and(index.or(assets))
         .with(warp::reply::with::header(
             "X-Hash-Check",
             "5f671f128f0be6dd3d0d8e5713fa03b17957c805a077c24f1a72c5871d0919b9",

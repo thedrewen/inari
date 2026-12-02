@@ -11,6 +11,7 @@ pub fn ws(bundle: Bundle) -> impl Filter<Error = Rejection, Extract = impl Reply
     warp::path!("ws")
         .and(warp::ws())
         .and(bundle_filter)
+        .and(warp::path::end())
         .map(|ws: warp::ws::Ws, bundle| {
             let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
             let client = Client::new(id, bundle);

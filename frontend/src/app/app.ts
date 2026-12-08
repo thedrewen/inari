@@ -9,13 +9,13 @@ import { ErrorService } from './services/error.service';
     styleUrl: './app.scss'
 })
 export class App implements OnInit {
-    isFirefox = signal(false);
+    // isFirefox = signal(false);
     
     constructor (
         public readonly er: ErrorService
     ) { }
     
     ngOnInit(): void {
-        this.isFirefox.set(/firefox|fxios/i.test(navigator.userAgent));
+        // this.isFirefox.set(/firefox|fxios/i.test(navigator.userAgent));
     }
 }
